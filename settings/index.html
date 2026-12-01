@@ -663,6 +663,7 @@ html.embed #pageTabs { top: 8px; }
 .pt-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pt-thumb i { border-radius: 1.5px; opacity: .9; }
 .ptab.off .pt-thumb { opacity: .35; }
+.pt-eye .ico { width: 1em; height: 1em; vertical-align: -0.1em; }
 .pt-eye { border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 2px 4px; border-radius: 6px; font-size: 12px; opacity: .55; }
 .ptab:hover .pt-eye, .ptab.on .pt-eye { opacity: 1; }
 .pt-eye:hover { background: var(--panel-2); color: var(--text); }
@@ -670,6 +671,7 @@ html.embed #pageTabs { top: 8px; }
 .canvas .cell { cursor: copy; transition: background .1s; }
 .canvas .cell:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .wb-bar { position: absolute; top: 4px; right: 4px; z-index: 5; display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 8px; background: rgba(8, 10, 14, .85); border: 1px solid #2c3647; cursor: default; }
+.wb-bar button .ico { width: 1.05em; height: 1.05em; vertical-align: -0.12em; }
 .wb-bar button { border: 0; background: transparent; color: #e8ecf1; border-radius: 6px; padding: 3px 7px; font-size: 13px; cursor: pointer; line-height: 1.2; }
 .wb-bar button:hover { background: rgba(255, 255, 255, .12); }
 .wb-bar .wb-size { padding: 0 6px; font: 11px ui-monospace, Menlo, monospace; color: #9fb0c3; }
@@ -736,8 +738,8 @@ html.embed #pageTabs { top: 8px; }
           <div id="peHead"></div>
           <div id="stage">
             <div class="stage-bar">
-              <button class="btn sm" id="undoBtn" type="button" title="Undo (Ctrl Z)" disabled>↶</button><button class="btn sm" id="redoBtn" type="button" title="Redo (Ctrl Shift Z)" disabled>↷</button>
-              <button class="btn primary sm" id="addWidgetBtn" type="button" title="Add a widget: pick it, see a preview, set it up"><span class="plus">＋</span> Add</button>
+              <button class="btn sm" id="undoBtn" type="button" title="Undo (Ctrl Z)" aria-label="Undo" disabled><span data-icon-slot="undo-2"></span></button><button class="btn sm" id="redoBtn" type="button" title="Redo (Ctrl Shift Z)" aria-label="Redo" disabled><span data-icon-slot="redo-2"></span></button>
+              <button class="btn primary sm" id="addWidgetBtn" type="button" title="Add a widget: pick it, see a preview, set it up"><span data-icon-slot="plus"></span> Add</button>
               <div class="seg" id="stageSeg"><button data-v="layout" class="on" data-i18n="s.pages.layout">Layout</button><button data-v="live" data-i18n="s.pages.livePreview">Live preview</button></div>
               <div class="seg" id="screenSeg" role="group" aria-label="Screen">
                 <button type="button" data-screen="phone" class="on" data-i18n="s.pages.screen.phone">Phone</button>
@@ -1443,6 +1445,10 @@ const h = (tag, attrs = {}, ...kids) => {
 // Permission to use, copy, modify, and/or distribute this software for any purpose with or without
 // fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
 const ICONS = {
+  'copy': '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  'undo-2': '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+  'redo-2': '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/>',
+  'eye-off': '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
   download: '<polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
   upload: '<polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
   'chevron-up': '<path d="m18 15-6-6-6 6"/>',
@@ -2010,7 +2016,7 @@ function renderPages() {
       h('span', { class: 'pt-name', title: 'Double-click to rename', ondblclick: (e) => window.renamePage?.(e, p) }, p.title || '(untitled)'),
       h('span', { class: 'pt-n' }, String((p.widgets || []).length)),
       h('button', { class: 'pt-eye', type: 'button', title: p.enabled === false ? 'Hidden on the phone: click to show' : 'Shown on the phone: click to hide', 'aria-label': 'Show or hide this page',
-        onclick: (e) => { e.stopPropagation(); window.togglePage?.(p); } }, p.enabled === false ? '◌' : '●'));
+        onclick: (e) => { e.stopPropagation(); window.togglePage?.(p); } }, icon(p.enabled === false ? 'eye-off' : 'eye')));
     dragSort(row, cfg.pages, (from, to) => { selPage = to; renderPages(); changed(); });
     return row;
   }), h('button', { class: 'btn', style: { width: '100%', marginTop: '8px' }, onclick: () => openTemplates(null) }, t('s.js.newPage')),
@@ -5990,6 +5996,7 @@ setInterval(loadInfo, 5000);
 </script>
 
 <script>
+document.querySelectorAll('[data-icon-slot]').forEach((e) => e.replaceChildren(icon(e.dataset.iconSlot, 'm')));
 // Interactive Pages: undo / redo, keyboard control of the selected widget, a toolbar on it, page thumbnails and quick actions.
 let hist = [], hi = -1, histSaved = '', histTimer = 0, restoring = false;
 const pagesOf = (json) => { try { return JSON.stringify(JSON.parse(json).pages); } catch (_) { return ''; } };
@@ -6047,8 +6054,8 @@ function syncSelBar() {
   const btn = (label, title, fn, cls = '') => h('button', { type: 'button', class: cls, title, onpointerdown: stop, onclick: (e) => { e.stopPropagation(); fn(); } }, label);
   el.append(h('div', { class: 'wb-bar', onpointerdown: stop },
     h('span', { class: 'wb-size' }, at ? `${at.w}×${at.h}` : ''),
-    btn('⧉', 'Duplicate (Ctrl D)', () => dupWidgetAt(selWidget)),
-    btn('🗑', 'Remove (Delete)', () => removeWidgetAt(selWidget), 'danger')));
+    btn(icon('copy'), 'Duplicate (Ctrl D)', () => dupWidgetAt(selWidget)),
+    btn(icon('trash-2'), 'Remove (Delete)', () => removeWidgetAt(selWidget), 'danger')));
 }
 function nudge(dx, dy, dw, dh) {
   const p = curPage(), w = p?.widgets[selWidget];

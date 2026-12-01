@@ -1,4 +1,4 @@
-import { $, API, PANEL_HEADERS, cfg, curPage, h, haptic, pager, pages, toast, buildLayout, closeOverview, setLayoutEditing } from './main.js';
+import { $, API, PANEL_HEADERS, cfg, curPage, h, haptic, icon, pager, pages, toast, buildLayout, closeOverview, setLayoutEditing } from './main.js';
 
 // Edit the layout on the phone: from the overview, "Edit layout" lets you drag the widgets of the page on screen, resize them
 // from the corner handle (or with the buttons), and remove some. Done sends the positions to the agent (/api/layout), which
@@ -114,4 +114,5 @@ export function startLayoutEdit() {
 }
 
 window.startLayoutEdit = startLayoutEdit;
+$('ovEdit')?.replaceChildren(icon('pen', 'm'), 'Edit layout');
 $('ovEdit')?.addEventListener('click', (e) => { e.stopPropagation(); startLayoutEdit(); });
