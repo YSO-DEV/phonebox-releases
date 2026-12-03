@@ -28,6 +28,9 @@ ol { padding-left: 20px; display: grid; gap: 8px; }
 .secondary { border: 1px solid var(--line); color: var(--text); }
 a { color: var(--accent); }
 .warn { color: var(--warn); }
+.qrbox { background: #fff; border-radius: 14px; padding: 8px; width: 164px; margin: 12px auto 0; } .qrbox svg { width: 100%; height: auto; display: block; }
+.qrcap { text-align: center; margin-top: 6px; }
+[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -62,12 +65,16 @@ a { color: var(--accent); }
         <li>Tap <b>Install</b> next to DeskPanel.</li>
       </ol>
       <a class="btn primary" id="tfBtn" href="../ios/">Open the step-by-step guide</a>
+      <div class="qrbox" id="qrIos" hidden></div><p class="muted qrcap" id="qrCap" hidden>On a computer? Scan with the iPhone camera to continue there.</p>
     </div>
     <a class="btn secondary" id="openI" href="deskpanel://">I have the app: open DeskPanel</a>
     <p class="muted" style="margin-top:8px">If nothing happens, the app is not installed yet. Finish the steps above first.</p>
   </div>
 </div>
+<script src="../qrcode.js"></script>
 <script>
+const qr = (id, text) => { try { const q = qrcode(0, 'M'); q.addData(text); q.make(); const e = document.getElementById(id); e.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); e.hidden = false; } catch (_) {} };
+const TF_APP = 'https://apps.apple.com/app/testflight/id899247664';
 const ua = navigator.userAgent;
 const pick = (os) => {
   for (const id of ['android', 'ios']) document.getElementById(id).classList.toggle('on', id === os);
@@ -76,6 +83,7 @@ const pick = (os) => {
 };
 document.querySelectorAll('.pick button').forEach((b) => b.onclick = () => pick(b.dataset.os));
 pick(/iPhone|iPad|iPod/.test(ua) ? 'ios' : 'android');
+if (!/iPhone|iPad|iPod|Android/.test(ua)) { qr('qrIos', location.origin + location.pathname.replace(/get\/?$/, 'ios/')); document.getElementById('qrCap').hidden = false; }
 // opens the installed app on the home screen (no pairing code in it)
 document.getElementById('openA').href = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=dev.yso.deskpanel;end';
 fetch('https://api.github.com/repos/YSO-DEV/phonebox-releases/releases/latest').then((r) => r.json()).then((rel) => {

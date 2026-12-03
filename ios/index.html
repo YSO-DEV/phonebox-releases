@@ -35,6 +35,9 @@ ol { padding-left: 20px; display: grid; gap: 8px; }
 .warn { color: var(--warn); }
 code { background: #0b0f15; padding: 1px 5px; border-radius: 5px; }
 a { color: var(--accent); }
+.qrbox { background: #fff; border-radius: 14px; padding: 8px; width: 164px; margin: 12px auto 0; } .qrbox svg { width: 100%; height: auto; display: block; }
+.qrcap { text-align: center; margin-top: 6px; }
+[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -48,6 +51,7 @@ a { color: var(--accent); }
     <div class="body">
       <p class="muted">TestFlight is Apple's own app for trying apps before they are in the App Store. It is free.</p>
       <a class="btn primary" href="https://apps.apple.com/app/testflight/id899247664">Open TestFlight in the App Store</a>
+      <div class="qrbox" id="qrTf" hidden></div><p class="muted qrcap">On a computer? Scan this with the iPhone camera to open TestFlight in the App Store.</p>
       <button class="btn secondary next">Installed</button>
     </div>
   </div>
@@ -57,6 +61,7 @@ a { color: var(--accent); }
     <div class="body">
       <p class="muted">Sign in to TestFlight with the Apple ID that was added as a tester. DeskPanel then appears in the app. If you have an invitation link, open it on the iPhone:</p>
       <a class="btn primary" id="tf" href="#" hidden>Open the TestFlight invitation</a>
+      <div class="qrbox" id="qrInv" hidden></div>
       <p class="muted" id="notf" style="margin-top:8px">No public link yet: ask the person who runs DeskPanel to add your Apple ID as a tester.</p>
       <button class="btn secondary next">Done</button>
     </div>
@@ -94,7 +99,10 @@ a { color: var(--accent); }
   <p class="muted" id="fin" hidden style="margin-top:14px">You're done. <a href="#" id="reset">Start over</a></p>
   <p class="muted" style="margin-top:14px">The iPhone app is a test build: it pairs and shows the panel, but the Android-only features (phone bridge, layout editor) are not there yet.</p>
 </div>
+<script src="../qrcode.js"></script>
 <script>
+const qr = (id, text) => { try { const q = qrcode(0, 'M'); q.addData(text); q.make(); const e = document.getElementById(id); e.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); e.hidden = false; } catch (_) {} };
+const TF_APP = 'https://apps.apple.com/app/testflight/id899247664';
 const KEY = 'deskpanel-ios-steps';
 const cards = [...document.querySelectorAll('[data-step]')];
 let done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
@@ -110,7 +118,8 @@ cards.forEach((c) => {
 });
 document.getElementById('reset').onclick = (e) => { e.preventDefault(); done = new Set(); paint(); scrollTo(0, 0); };
 paint();
-fetch('../testflight.json').then((r) => r.json()).then((c) => { if (c.url) { const a = document.getElementById('tf'); a.href = c.url; a.hidden = false; document.getElementById('notf').hidden = true; } }).catch(() => {});
+qr('qrTf', TF_APP);
+fetch('../testflight.json').then((r) => r.json()).then((c) => { if (c.url) { const a = document.getElementById('tf'); a.href = c.url; a.hidden = false; document.getElementById('notf').hidden = true; qr('qrInv', c.url); } }).catch(() => {});
 </script>
 </body>
 </html>
