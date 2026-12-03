@@ -10,58 +10,118 @@
 :root { --bg: #07090d; --panel: #10141b; --line: #232a35; --text: #eef2f6; --muted: #8a94a3; --accent: #2dd4bf; --warn: #f59e0b; color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
 body { background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh; }
-.wrap { max-width: 560px; margin: 0 auto; padding: 28px 16px 48px; }
-header { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 header img { width: 32px; height: 32px; }
 h1 { font-size: 21px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
-.card h2 { font-size: 17px; margin-bottom: 8px; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 6px 0 4px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-top: 12px; }
+.card.done { opacity: .55; }
+.card h2 { font-size: 17px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.n { width: 26px; height: 26px; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-size: 14px; flex: none; }
+.done .n { background: var(--accent); color: #062b26; }
+.body { margin-top: 10px; }
+.card.done .body { display: none; }
 ol { padding-left: 20px; display: grid; gap: 8px; }
 .muted { color: var(--muted); font-size: 14px; }
-.btn { display: block; text-align: center; text-decoration: none; font-weight: 600; border-radius: 12px; padding: 14px; margin-top: 14px; }
+.btn { display: block; width: 100%; text-align: center; text-decoration: none; font: inherit; font-weight: 600; border-radius: 12px; padding: 13px; margin-top: 12px; border: 0; cursor: pointer; }
 .primary { background: var(--accent); color: #062b26; }
-.secondary { border: 1px solid var(--line); color: var(--text); }
+.secondary { border: 1px solid var(--line); background: none; color: var(--text); }
+.tabs { display: flex; gap: 6px; margin: 8px 0; }
+.tabs button { flex: 1; font: inherit; padding: 8px; border-radius: 10px; border: 1px solid var(--line); background: none; color: var(--muted); cursor: pointer; }
+.tabs button.on { border-color: var(--accent); color: var(--text); }
+.os { display: none; } .os.on { display: block; }
 .warn { color: var(--warn); }
+code { background: #0b0f15; padding: 1px 5px; border-radius: 5px; }
 a { color: var(--accent); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><img src="../favicon.ico" alt=""><h1>DeskPanel for iPhone and iPad</h1></header>
+  <header><img src="../favicon.ico" alt=""><h1>DeskPanel on your iPhone</h1></header>
+  <p class="muted">Five short steps. Tap a step when it is done; this page remembers where you are.</p>
+  <div class="bar"><i id="prog"></i></div>
 
-  <div class="card">
-    <h2>1. Get the app file</h2>
-    <p class="muted">iPhones only run signed apps, so DeskPanel comes as an <b>.ipa</b> that a free tool on your computer signs with your own Apple ID.
-      Each release has one: <code>DeskPanel-&lt;version&gt;-unsigned.ipa</code>.</p>
-    <a class="btn primary" id="ipa" href="https://github.com/YSO-DEV/phonebox-releases/releases/latest">Open the latest release</a>
-    <p class="muted warn" id="noipa" hidden style="margin-top:10px">This release has no iPhone file yet. The next release will have one.</p>
-    <p class="muted" style="margin-top:10px">Download it on a computer (Mac or Windows), not on the iPhone.</p>
+  <div class="card" data-step="1">
+    <h2><span class="n">1</span>Open this page on your computer</h2>
+    <div class="body">
+      <p class="muted">The iPhone app has to be put on the phone from a computer (Windows or Mac). Send yourself this link, or scan the code below with the computer's phone.</p>
+      <button class="btn secondary" id="copy">Copy this page's link</button>
+      <button class="btn primary next">Done, I'm on the computer</button>
+    </div>
   </div>
 
-  <div class="card">
-    <h2>2. Put it on the iPhone</h2>
-    <ol>
-      <li>Install <b>Sideloadly</b> (sideloadly.io) or <b>AltStore</b> (altstore.io) on the computer. They are free.</li>
-      <li>Plug the iPhone in and tap <b>Trust This Computer</b>.</li>
-      <li>On the iPhone: <b>Settings › Privacy &amp; Security › Developer Mode</b>: turn it on and let it restart.</li>
-      <li>Drag the <code>.ipa</code> into Sideloadly, choose the iPhone, sign in with your Apple ID and press <b>Start</b>.</li>
+  <div class="card" data-step="2">
+    <h2><span class="n">2</span>Download the app file</h2>
+    <div class="body">
+      <p class="muted">An iPhone only runs signed apps, so DeskPanel comes as a <b>.ipa</b> file that a free tool signs with your own Apple ID.</p>
+      <a class="btn primary" id="ipa" href="https://github.com/YSO-DEV/phonebox-releases/releases/latest">Download the iPhone file</a>
+      <p class="muted warn" id="noipa" hidden style="margin-top:10px">This release has no iPhone file yet.</p>
+      <button class="btn secondary next">Downloaded</button>
+    </div>
+  </div>
+
+  <div class="card" data-step="3">
+    <h2><span class="n">3</span>Install the signing tool</h2>
+    <div class="body">
+      <div class="tabs"><button data-os="win">Windows</button><button data-os="mac">Mac</button></div>
+      <div class="os" data-os="win"><ol>
+        <li>Install <b>iTunes</b> from apple.com (the Apple site version, not the Microsoft Store one).</li>
+        <li>Install <b>Sideloadly</b> from <a href="https://sideloadly.io">sideloadly.io</a>.</li></ol></div>
+      <div class="os" data-os="mac"><ol>
+        <li>Install <b>Sideloadly</b> from <a href="https://sideloadly.io">sideloadly.io</a>.</li></ol></div>
+      <button class="btn secondary next">Installed</button>
+    </div>
+  </div>
+
+  <div class="card" data-step="4">
+    <h2><span class="n">4</span>Put it on the iPhone</h2>
+    <div class="body"><ol>
+      <li>Plug the iPhone into the computer and tap <b>Trust This Computer</b>.</li>
+      <li>Drag the <code>.ipa</code> into Sideloadly, sign in with your Apple ID and press <b>Start</b>.</li>
+      <li>On the iPhone: <b>Settings › Privacy &amp; Security › Developer Mode</b> › on, then let it restart.</li>
       <li>On the iPhone: <b>Settings › General › VPN &amp; Device Management</b> › your Apple ID › <b>Trust</b>.</li>
-      <li>Open <b>DeskPanel</b>.</li>
-    </ol>
-    <p class="muted" style="margin-top:10px">An app signed with a free Apple ID stops opening after 7 days: run Sideloadly again to renew it.</p>
+      <li>Open <b>DeskPanel</b>. You can unplug the cable now.</li></ol>
+      <p class="muted" style="margin-top:8px">With a free Apple ID the app works for 7 days; run Sideloadly again to renew it.</p>
+      <button class="btn secondary next">DeskPanel is on my iPhone</button>
+    </div>
   </div>
 
-  <div class="card">
-    <h2>3. Pair it with your computer</h2>
-    <p class="muted">The iPhone and the computer must be on the same Wi-Fi. On the computer open the DeskPanel settings, press <b>Connect phone</b>,
-      and scan the <b>second</b> code with DeskPanel on the iPhone (allow the camera and local network access when it asks).</p>
+  <div class="card" data-step="5">
+    <h2><span class="n">5</span>Pair it with your computer</h2>
+    <div class="body"><ol>
+      <li>Phone and computer on the same Wi-Fi.</li>
+      <li>On the computer open the DeskPanel settings › <b>Connect phone</b>.</li>
+      <li>In DeskPanel on the iPhone, scan the <b>Pair this computer</b> code (allow the camera and local network).</li></ol>
+      <button class="btn primary next">All set</button>
+    </div>
   </div>
 
-  <p class="muted">The iPhone app is experimental: it pairs and shows the panel, but the Android-only features, like the phone bridge and
-    the layout editor, are not there.</p>
+  <p class="muted" id="fin" hidden style="margin-top:14px">You're done. <a href="#" id="reset">Start over</a></p>
+  <p class="muted" style="margin-top:14px">The iPhone app is a test build: it pairs and shows the panel, but the Android-only features (phone bridge, layout editor) are not there yet.</p>
 </div>
 <script>
-// link straight to the latest iPhone file when the release has one
+const KEY = 'deskpanel-ios-steps';
+const cards = [...document.querySelectorAll('[data-step]')];
+let done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+function paint() {
+  cards.forEach((c) => c.classList.toggle('done', done.has(c.dataset.step)));
+  document.getElementById('prog').style.width = (done.size / cards.length * 100) + '%';
+  document.getElementById('fin').hidden = done.size < cards.length;
+  localStorage.setItem(KEY, JSON.stringify([...done]));
+}
+cards.forEach((c) => {
+  c.querySelector('h2').onclick = () => { done.has(c.dataset.step) ? done.delete(c.dataset.step) : done.add(c.dataset.step); paint(); };
+  c.querySelectorAll('.next').forEach((b) => b.onclick = () => { done.add(c.dataset.step); paint(); const n = cards[cards.indexOf(c) + 1]; if (n) n.scrollIntoView({ behavior: 'smooth' }); });
+});
+document.getElementById('reset').onclick = (e) => { e.preventDefault(); done = new Set(); paint(); scrollTo(0, 0); };
+document.getElementById('copy').onclick = async (e) => { try { await navigator.clipboard.writeText(location.href.split('#')[0]); e.target.textContent = 'Link copied'; } catch { prompt('Copy this link', location.href); } };
+const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+function os(o) { document.querySelectorAll('.os,.tabs button').forEach((e) => e.classList.toggle('on', e.dataset.os === o)); }
+document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => os(b.dataset.os));
+os(mac ? 'mac' : 'win');
+paint();
 fetch('https://api.github.com/repos/YSO-DEV/phonebox-releases/releases/latest').then((r) => r.json()).then((rel) => {
   const a = (rel.assets || []).find((x) => /unsigned\.ipa$/.test(x.name));
   if (a) { const b = document.getElementById('ipa'); b.href = a.browser_download_url; b.textContent = 'Download ' + a.name; }
