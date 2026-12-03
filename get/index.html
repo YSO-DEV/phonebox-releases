@@ -36,7 +36,7 @@ a { color: var(--accent); }
   <p class="muted">Which phone do you have?</p>
   <div class="pick">
     <button id="bAndroid" data-os="android">Android<small>Install the app directly</small></button>
-    <button id="bIos" data-os="ios">iPhone / iPad<small>Step-by-step guide</small></button>
+    <button id="bIos" data-os="ios">iPhone / iPad<small>Install with TestFlight</small></button>
   </div>
 
   <div class="sec" id="android">
@@ -55,14 +55,13 @@ a { color: var(--accent); }
   <div class="sec" id="ios">
     <div class="card">
       <h2>iPhone and iPad</h2>
-      <p class="muted">Apple only runs signed apps. You put DeskPanel on the iPhone from a computer with a free tool that signs it with your own Apple ID.</p>
+      <p class="muted">DeskPanel installs through <b>TestFlight</b>, Apple's own app for trying new apps. No cable and no computer needed.</p>
       <ol style="margin-top:12px">
-        <li>On a Windows PC or a Mac, install <a href="https://sideloadly.io">Sideloadly</a> (on Windows, also <a href="https://www.apple.com/itunes/">iTunes</a>).</li>
-        <li>Download the iPhone file: <a id="ipa" href="https://github.com/YSO-DEV/phonebox-releases/releases/latest">DeskPanel .ipa</a>.</li>
-        <li>Plug in the iPhone, drag the file into Sideloadly and press Start.</li>
-        <li>On the iPhone, trust your Apple ID in Settings › General › VPN &amp; Device Management.</li>
+        <li>Install <a href="https://apps.apple.com/app/testflight/id899247664">TestFlight</a> from the App Store.</li>
+        <li>Open the invitation: <a id="tf" href="../ios/">tap here</a>. Or, if you were added by email, open TestFlight and sign in with that Apple ID.</li>
+        <li>Tap <b>Install</b> next to DeskPanel.</li>
       </ol>
-      <a class="btn primary" href="../ios/">Open the full step-by-step guide</a>
+      <a class="btn primary" id="tfBtn" href="../ios/">Open the step-by-step guide</a>
     </div>
     <a class="btn secondary" id="openI" href="deskpanel://">I have the app: open DeskPanel</a>
     <p class="muted" style="margin-top:8px">If nothing happens, the app is not installed yet. Finish the steps above first.</p>
@@ -83,8 +82,9 @@ fetch('https://api.github.com/repos/YSO-DEV/phonebox-releases/releases/latest').
   const as = rel.assets || [];
   const apk = as.find((x) => /\.apk$/.test(x.name)), ipa = as.find((x) => /unsigned\.ipa$/.test(x.name));
   if (apk) { const a = document.getElementById('apk'); a.href = apk.browser_download_url; a.textContent = 'Download ' + apk.name; }
-  if (ipa) document.getElementById('ipa').href = ipa.browser_download_url;
 }).catch(() => {});
+// the public TestFlight link, when there is one
+fetch('../testflight.json').then((r) => r.json()).then((c) => { if (c.url) { document.getElementById('tf').href = c.url; const b = document.getElementById('tfBtn'); b.href = c.url; b.textContent = 'Install with TestFlight'; } }).catch(() => {});
 </script>
 </body>
 </html>

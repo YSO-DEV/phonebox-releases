@@ -44,47 +44,40 @@ a { color: var(--accent); }
   <div class="bar"><i id="prog"></i></div>
 
   <div class="card" data-step="1">
-    <h2><span class="n">1</span>Open this page on your computer</h2>
+    <h2><span class="n">1</span>Install TestFlight</h2>
     <div class="body">
-      <p class="muted">The iPhone app has to be put on the phone from a computer (Windows or Mac). Send yourself this link, or scan the code below with the computer's phone.</p>
-      <button class="btn secondary" id="copy">Copy this page's link</button>
-      <button class="btn primary next">Done, I'm on the computer</button>
-    </div>
-  </div>
-
-  <div class="card" data-step="2">
-    <h2><span class="n">2</span>Download the app file</h2>
-    <div class="body">
-      <p class="muted">An iPhone only runs signed apps, so DeskPanel comes as a <b>.ipa</b> file that a free tool signs with your own Apple ID.</p>
-      <a class="btn primary" id="ipa" href="https://github.com/YSO-DEV/phonebox-releases/releases/latest">Download the iPhone file</a>
-      <p class="muted warn" id="noipa" hidden style="margin-top:10px">This release has no iPhone file yet.</p>
-      <button class="btn secondary next">Downloaded</button>
-    </div>
-  </div>
-
-  <div class="card" data-step="3">
-    <h2><span class="n">3</span>Install the signing tool</h2>
-    <div class="body">
-      <div class="tabs"><button data-os="win">Windows</button><button data-os="mac">Mac</button></div>
-      <div class="os" data-os="win"><ol>
-        <li>Install <b>iTunes</b> from apple.com (the Apple site version, not the Microsoft Store one).</li>
-        <li>Install <b>Sideloadly</b> from <a href="https://sideloadly.io">sideloadly.io</a>.</li></ol></div>
-      <div class="os" data-os="mac"><ol>
-        <li>Install <b>Sideloadly</b> from <a href="https://sideloadly.io">sideloadly.io</a>.</li></ol></div>
+      <p class="muted">TestFlight is Apple's own app for trying apps before they are in the App Store. It is free.</p>
+      <a class="btn primary" href="https://apps.apple.com/app/testflight/id899247664">Open TestFlight in the App Store</a>
       <button class="btn secondary next">Installed</button>
     </div>
   </div>
 
-  <div class="card" data-step="4">
-    <h2><span class="n">4</span>Put it on the iPhone</h2>
+  <div class="card" data-step="2">
+    <h2><span class="n">2</span>Get the invitation</h2>
+    <div class="body">
+      <p class="muted">Sign in to TestFlight with the Apple ID that was added as a tester. DeskPanel then appears in the app. If you have an invitation link, open it on the iPhone:</p>
+      <a class="btn primary" id="tf" href="#" hidden>Open the TestFlight invitation</a>
+      <p class="muted" id="notf" style="margin-top:8px">No public link yet: ask the person who runs DeskPanel to add your Apple ID as a tester.</p>
+      <button class="btn secondary next">Done</button>
+    </div>
+  </div>
+
+  <div class="card" data-step="3">
+    <h2><span class="n">3</span>Install DeskPanel</h2>
     <div class="body"><ol>
-      <li>Plug the iPhone into the computer and tap <b>Trust This Computer</b>.</li>
-      <li>Drag the <code>.ipa</code> into Sideloadly, sign in with your Apple ID and press <b>Start</b>.</li>
-      <li>On the iPhone: <b>Settings › Privacy &amp; Security › Developer Mode</b> › on, then let it restart.</li>
-      <li>On the iPhone: <b>Settings › General › VPN &amp; Device Management</b> › your Apple ID › <b>Trust</b>.</li>
-      <li>Open <b>DeskPanel</b>. You can unplug the cable now.</li></ol>
-      <p class="muted" style="margin-top:8px">With a free Apple ID the app works for 7 days; run Sideloadly again to renew it.</p>
+      <li>In TestFlight, tap <b>Accept</b> if asked, then <b>Install</b> next to DeskPanel.</li>
+      <li>Open <b>DeskPanel</b> from the home screen.</li>
+      <li>If iOS asks, allow the <b>camera</b> and <b>local network</b>.</li></ol>
+      <p class="muted" style="margin-top:8px">Each test build lasts 90 days. TestFlight tells you when a new one is ready.</p>
       <button class="btn secondary next">DeskPanel is on my iPhone</button>
+    </div>
+  </div>
+
+  <div class="card" data-step="4">
+    <h2><span class="n">4</span>Open it</h2>
+    <div class="body">
+      <a class="btn primary" href="deskpanel://">Open DeskPanel</a>
+      <button class="btn secondary next">Opened</button>
     </div>
   </div>
 
@@ -116,17 +109,8 @@ cards.forEach((c) => {
   c.querySelectorAll('.next').forEach((b) => b.onclick = () => { done.add(c.dataset.step); paint(); const n = cards[cards.indexOf(c) + 1]; if (n) n.scrollIntoView({ behavior: 'smooth' }); });
 });
 document.getElementById('reset').onclick = (e) => { e.preventDefault(); done = new Set(); paint(); scrollTo(0, 0); };
-document.getElementById('copy').onclick = async (e) => { try { await navigator.clipboard.writeText(location.href.split('#')[0]); e.target.textContent = 'Link copied'; } catch { prompt('Copy this link', location.href); } };
-const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-function os(o) { document.querySelectorAll('.os,.tabs button').forEach((e) => e.classList.toggle('on', e.dataset.os === o)); }
-document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => os(b.dataset.os));
-os(mac ? 'mac' : 'win');
 paint();
-fetch('https://api.github.com/repos/YSO-DEV/phonebox-releases/releases/latest').then((r) => r.json()).then((rel) => {
-  const a = (rel.assets || []).find((x) => /unsigned\.ipa$/.test(x.name));
-  if (a) { const b = document.getElementById('ipa'); b.href = a.browser_download_url; b.textContent = 'Download ' + a.name; }
-  else document.getElementById('noipa').hidden = false;
-}).catch(() => {});
+fetch('../testflight.json').then((r) => r.json()).then((c) => { if (c.url) { const a = document.getElementById('tf'); a.href = c.url; a.hidden = false; document.getElementById('notf').hidden = true; } }).catch(() => {});
 </script>
 </body>
 </html>
