@@ -23,7 +23,15 @@ import './widgets/spectrum.js';
 import './widgets/steam-library.js';
 import './widgets/lyrics.js';
 import './widgets/prayer-times.js';
-import './widgets/extras.js';
+import './widgets/netspeed.js';
+import './widgets/sysinfo.js';
+import './widgets/habits.js';
+import './widgets/calculator.js';
+import './widgets/dice.js';
+import './widgets/converter.js';
+import './widgets/eyebreak.js';
+import './widgets/picker.js';
+import './widgets/datacard.js';
 
 // PhoneBox desk panel. Pages are grids of widgets, designed in the agent's settings page.
 // A phone is 12 × 6. A tablet keeps the 12 columns and adds rows, so the page holds more widgets.
@@ -3689,7 +3697,7 @@ setTimeout(reportBattery, 5000);
 // render, so a throw anywhere above shows up as a message there instead of a black screen.
 // Which build of this panel the phone runs (the panel is bundled in the app): raised whenever the phone-side files change. The agent
 // shows it in Settings › Phones, so a phone that still has an older app (new widget styles missing) is easy to spot.
-export const PANEL_BUILD = 12;
+export const PANEL_BUILD = 14;
 if (!PREVIEW) setTimeout(() => { fetch(`${API}/panel-build?n=${PANEL_BUILD}`, { method: 'POST', cache: 'no-store', headers: PANEL_HEADERS }).catch(() => {}); }, 4000);
 window.__pbUp = true;
 // A slow module graph can still arrive after the watchdog spoke: with the boot warning left in place the panel would
